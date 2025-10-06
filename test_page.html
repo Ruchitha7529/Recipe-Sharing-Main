@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recipe App Debug</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .debug-box {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        button {
+            background: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #2980b9;
+        }
+        .danger {
+            background: #e74c3c;
+        }
+        .danger:hover {
+            background: #c0392b;
+        }
+        pre {
+            background: #f8f8f8;
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔍 Recipe App Debug Tool</h1>
+    
+    <div class="debug-box">
+        <h2>LocalStorage Status</h2>
+        <div id="storage-info"></div>
+        <button onclick="checkStorage()">Check Storage</button>
+        <button onclick="clearStorage()" class="danger">Clear All Storage</button>
+    </div>
+
+    <div class="debug-box">
+        <h2>App Status</h2>
+        <div id="app-info"></div>
+        <button onclick="checkApp()">Check App</button>
+    </div>
+
+    <div class="debug-box">
+        <h2>Actions</h2>
+        <button onclick="window.location.href='http://localhost:5176/'">Open App (Port 5176)</button>
+        <button onclick="window.location.href='http://localhost:5175/'">Open App (Port 5175)</button>
+        <button onclick="window.location.href='http://localhost:5174/'">Open App (Port 5174)</button>
+    </div>
+
+    <script>
+        function checkStorage() {
+            const info = document.getElementById('storage-info');
+            let html = '<h3>LocalStorage Contents:</h3>';
+            
+            try {
+                const recipes = localStorage.getItem('recipes');
+                const categories = localStorage.getItem('categories');
+                const favorites = localStorage.getItem('favorites');
+                
+                html += `<p><strong>Recipes:</strong> ${recipes ? `${JSON.parse(recipes).length} recipes` : 'Not set'}</p>`;
+                html += `<p><strong>Categories:</strong> ${categories ? `${JSON.parse(categories).length} categories` : 'Not set'}</p>`;
+                html += `<p><strong>Favorites:</strong> ${favorites ? `${JSON.parse(favorites).length} favorites` : 'Not set'}</p>`;
+                
+                // Check size
+                const totalSize = (recipes?.length || 0) + (categories?.length || 0) + (favorites?.length || 0);
+                html += `<p><strong>Total Size:</strong> ${(totalSize / 1024).toFixed(2)} KB</p>`;
+                
+                if (totalSize > 5000000) {
+                    html += `<p style="color: red;">⚠️ WARNING: Storage is very large (${(totalSize / 1024 / 1024).toFixed(2)} MB). This might cause issues!</p>`;
+                }
+            } catch (e) {
+                html += `<p style="color: red;">❌ Error: ${e.message}</p>`;
+            }
+            
+            info.innerHTML = html;
+        }
+
+        function clearStorage() {
+            if (confirm('Are you sure you want to clear all localStorage? This will reset the app.')) {
+                localStorage.clear();
+                alert('✅ Storage cleared! The app will reload with fresh data.');
+                checkStorage();
+            }
+        }
+
+        function checkApp() {
+            const info = document.getElementById('app-info');
+            let html = '<h3>Application Check:</h3>';
+            
+            // Check if React is loaded
+            html += `<p><strong>React:</strong> ${typeof React !== 'undefined' ? '✅ Loaded' : '❌ Not loaded'}</p>`;
+            
+            // Check current URL
+            html += `<p><strong>Current URL:</strong> ${window.location.href}</p>`;
+            
+            // Check if running on localhost
+            html += `<p><strong>Localhost:</strong> ${window.location.hostname === 'localhost' ? '✅ Yes' : '❌ No'}</p>`;
+            
+            info.innerHTML = html;
+        }
+
+        // Auto-check on load
+        window.onload = function() {
+            checkStorage();
+            checkApp();
+        };
+    </script>
+</body>
+</html>
